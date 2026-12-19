@@ -5,7 +5,7 @@
 
 ## 1. Executive Summary & Project Overview
 
-**Inside Out — Emotion Headquarters** is a real-time **Artificial Neural Network (CNN)** desktop application inspired by Pixar's *Inside Out*. Instead of displaying plain text labels for facial expressions, the system captures live video from a webcam (supporting up to **2 people simultaneously**), classifies each person's facial emotion into 7 distinct classes, visualizes the **live internal CNN layer activations and trained output weights** inside a *Headquarters Neural Core*, and responds with an **animated Cat Meme GIF** and **sound effect** tailored to the detected emotion.
+**Inside Out — Emotion Headquarters** is a real-time **Artificial Neural Network (CNN)** desktop application inspired by Pixar's *Inside Out*. Instead of displaying plain text labels for facial expressions, the system captures live video from a webcam (supporting up to **2 people simultaneously**), classifies each person's facial emotion into 7 distinct classes, visualizes the **live internal CNN layer activations and trained output weights** inside a *Headquarters Neural Core*, and responds with **animated character GIFs & real movie voice lines** — with an instant live **`T` key toggle** to switch between **Inside Out Characters Mode** and **Cat Memes Fun Mode**!
 
 ### Key Highlights
 * **Custom 4-Block Deep CNN** trained from scratch on **FER-2013** (28,709 training images, 7,178 test images) on Google Colab T4 GPU.
@@ -13,23 +13,24 @@
 * **333× CPU Speedup via TFLite (XNNPACK):** Converted the trained Keras model to a multi-output TensorFlow Lite graph (`emotion_cnn_viz.tflite`), reducing inference latency from **3,409 ms** down to **10.2 ms** per frame.
 * **Live Neural Core Visualization:** Extracts real-time hidden-layer activations (`Conv1 → Conv2 → Conv3 → Dense`) and loads the actual trained `Dense → Output` weights (`viz_weights.npz`) to illuminate pathways and output class neurons live.
 * **Glasses-Friendly Hybrid Intelligence:** Combines **CLAHE** contrast equalization for lens glare with **MediaPipe FaceLandmarker (52 facial muscle Blendshapes)** to sharpen subtle emotions (`Sadness`, `Disgust`, `Fear`, `Anger`) even behind glasses frames.
-* **Modern *Inside Out* UI:** 16:9 responsive & fullscreen-ready dark dashboard featuring wide webcam view, glowing color-coded face boxes (up to 2 faces), *Headquarters Neural Core*, animated Cat Meme GIFs + audio, and 7 glassy **Memory Orb** circular confidence gauges.
+* **Dual Live Theme Switcher (`T` Key):** Preloads both **Inside Out Mode** (default — movie character GIFs & original movie audio quotes) and **Cat Memes Mode** (fun mode — animated cat GIFs & meme audio) for instant `0 ms` live switching during demos.
+* **Modern *Inside Out* UI:** 16:9 responsive & fullscreen-ready (`F` key) dark dashboard featuring wide webcam view (`550×440`), glowing color-coded face boxes (up to 2 faces), *Headquarters Neural Core*, animated character/cat GIFs + audio, and 7 glassy **Memory Orb** circular confidence gauges.
 
 ---
 
-## 2. Emotion Mapping (*Inside Out* Theme)
+## 2. Emotion Mapping (*Inside Out* & *Cat Memes* Themes)
 
-Each of the 7 standard FER-2013 classes is mapped to an *Inside Out* character identity, signature color, animated Cat Meme GIF, and MP3 sound effect:
+Each of the 7 standard FER-2013 classes is mapped to an *Inside Out* character identity, signature color, and dual animated GIF + MP3 packs (press **`T`** anytime to switch live):
 
-| Class ID | FER-2013 Label | *Inside Out* Name | Signature Color | Animated Meme | Sound Effect |
+| Class ID | FER-2013 Label | *Inside Out* Name | Signature Color | Inside Out Mode (`assets/inside_out/`) | Cat Memes Mode (`assets/cats/`) |
 | :---: | :--- | :--- | :--- | :--- | :--- |
-| 0 | `angry` | **Anger** | Fiery Red (`#FF4444`) | `assets/memes/angry.gif` (41 frames) | `assets/sounds/angry.mp3` |
-| 1 | `disgust` | **Disgust** | Emerald Green (`#52E06C`) | `assets/memes/disgust.gif` (67 frames) | `assets/sounds/disgust.mp3` |
-| 2 | `fear` | **Fear** | Nervous Violet (`#B266FF`) | `assets/memes/fear.gif` (13 frames) | `assets/sounds/fear.mp3` |
-| 3 | `happy` | **Joy** | Radiant Gold (`#FFD93D`) | `assets/memes/happy.gif` (19 frames) | `assets/sounds/happy.mp3` |
-| 4 | `neutral` | **Calm** | Starlight Lavender (`#C7D2FE`) | `assets/memes/neutral.gif` (16 frames) | `assets/sounds/neutral.mp3` |
-| 5 | `sad` | **Sadness** | Cobalt Blue (`#4A90FF`) | `assets/memes/sad.gif` (68 frames) | `assets/sounds/sad.mp3` |
-| 6 | `surprise` | **Surprise** | Electric Orange (`#FF8C42`) | `assets/memes/surprise.gif` (13 frames) | `assets/sounds/surprise.mp3` |
+| 0 | `angry` | **Anger** | Fiery Red (`#FF4444`) | Anger flame scream GIF + movie scream | Angry red cat GIF + yelling audio |
+| 1 | `disgust` | **Disgust** | Emerald Green (`#52E06C`) | Disgust grimace GIF + *"Ugh!"* | Gagging cat GIF + disgust audio |
+| 2 | `fear` | **Fear** | Nervous Violet (`#B266FF`) | Fear panicking GIF + *"No! No! Aah!"* | Creepy B&W cat GIF + horror chime |
+| 3 | `happy` | **Joy** | Radiant Gold (`#FFD93D`) | Joy cheering GIF + *"Whoo-hoo!"* | Happy jumping cat GIF + *Happy* song |
+| 4 | `neutral` | **Calm** | Starlight Lavender (`#C7D2FE`) | Ennui couch GIF + *"It was fine, I guess."* | Deadpan cat GIF + crickets audio |
+| 5 | `sad` | **Sadness** | Cobalt Blue (`#4A90FF`) | Sadness bawling GIF + *"I only make everything worse!"* | Crying cat GIF + sad *Meow* cover |
+| 6 | `surprise` | **Surprise** | Electric Orange (`#FF8C42`) | Group shocked GIF + group gasp/exclaim | Loading cat GIF + *"WOOOW!"* audio |
 
 ---
 
@@ -115,9 +116,9 @@ MediaPipe FaceLandmarker (up to 2 faces, 478 landmarks + 52 Blendshapes)
         │
         ▼
 Inside Out Modern UI (1280×720, 16:9 Responsive / Fullscreen)
-  ├── Left:   Wide Webcam + Glowing Color-Coded Face Boxes (up to 2 people)
+  ├── Left:   Wide Webcam (550×440) + Glowing Color-Coded Face Boxes (up to 2 people)
   ├── Center: Headquarters Neural Core (Real Activations × Trained Weights)
-  ├── Right:  Animated Cat Meme GIF + Pygame Audio Playback
+  ├── Right:  Animated Inside Out / Cat Meme GIF + Audio (Press 'T' to Switch Live)
   └── Bottom: 7 Glassy Memory Orb Circular Progress Gauges
 ```
 
@@ -132,7 +133,9 @@ Inside Out Modern UI (1280×720, 16:9 Responsive / Fullscreen)
    * Adaptively fuses CNN probabilities with **MediaPipe's 52 Facial Muscle Blendshapes**, emphasizing unobstructed lower-face muscles (`mouthFrown`, `mouthShrugLower`, `noseSneer`, `mouthUpperUp`, `mouthStretch`) to sharply separate `Sadness`, `Disgust`, `Fear`, and `Anger`.
 4. **Multi-Face Priority (Up to 2 People):**
    * Independently detects, classifies, and draws a color-coded glowing bounding box + emotion pill for up to 2 faces simultaneously.
-   * Automatically selects the person with the **strongest non-neutral emotion** (or largest face if both are calm) to drive the Cat Meme, sound effect, Neural Core, and Memory Orbs.
+   * Automatically selects the person with the **strongest non-neutral emotion** (or largest face if both are calm) to drive the active character/meme, sound effect, Neural Core, and Memory Orbs.
+5. **Instant Dual-Theme Switcher (`0 ms` via `T` Key):**
+   * Preloads both `Inside Out` and `Cat Memes` GIF + MP3 packs at startup so pressing **`T`** switches themes instantaneously during a live presentation.
 
 ### User Interface Preview
 ![Inside Out Emotion Headquarters UI](results/ui_screenshot.png)
@@ -142,24 +145,27 @@ Inside Out Modern UI (1280×720, 16:9 Responsive / Fullscreen)
 ## 7. Project Directory Structure
 
 ```text
-Ann/
-├── app.py                      # Main real-time application (webcam, multi-face, TFLite, audio)
+InsideOut-project/
+├── app.py                      # Main real-time application (webcam, multi-face, TFLite, dual-theme audio)
 ├── ui_renderer.py              # Inside Out dashboard, Headquarters Neural Core, Memory Orbs, face boxes
-├── config.py                   # Emotion definitions, Inside Out palette, smoothing & boost settings
+├── config.py                   # Emotion definitions, Inside Out palette, theme packs, smoothing settings
 ├── train_model.py              # Local TensorFlow/Keras CNN training script
 ├── train_on_colab.ipynb        # Google Colab T4 GPU training notebook (Custom 4-Block CNN)
 ├── run.bat                     # One-click Windows launcher (uses .venv + camera 1)
 ├── requirements.txt            # Python dependencies
-├── DOCUMENTATION.md            # Project documentation (Markdown)
-├── Inside_Out_Documentation.pdf# Project documentation (Print-ready PDF)
+├── README.md                   # Complete project documentation
 ├── models/
 │   ├── emotion_cnn.keras       # Trained Keras CNN checkpoint (Epoch 49)
 │   ├── emotion_cnn_viz.tflite  # Multi-output TFLite model (probs + real Conv/Dense activations)
 │   ├── viz_weights.npz         # Extracted real trained Dense->Output weights (8×7)
 │   └── face_landmarker.task    # MediaPipe FaceLandmarker + 52 Blendshapes model
 ├── assets/
-│   ├── memes/                  # 7 animated Cat Meme GIFs (angry, disgust, fear, happy, neutral, sad, surprise)
-│   └── sounds/                 # 7 matching Cat Meme MP3 sound effects
+│   ├── inside_out/             # Default theme: 7 Inside Out character GIFs + 7 movie voice MP3s
+│   │   ├── memes/
+│   │   └── sounds/
+│   └── cats/                   # Fun mode ('T' key): 7 animated Cat Meme GIFs + 7 meme MP3s
+│       ├── memes/
+│       └── sounds/
 └── results/
     ├── training_curves.png     # Accuracy & Loss curves
     ├── confusion_matrix.png    # Normalized 7×7 confusion matrix
@@ -190,14 +196,15 @@ pip install -r requirements.txt
 ### Keyboard Shortcuts
 | Key | Action |
 | :---: | :--- |
+| **`T`** | Switch live between **Inside Out Mode** and **Cat Memes Mode** |
 | **`F`** | Toggle borderless **Fullscreen** mode |
 | **`L`** | Show / Hide dynamic glowing face boxes |
-| **`M`** | Mute / Unmute Cat Meme sound effects |
+| **`M`** | Mute / Unmute sound effects |
 | **`Q` / `ESC`** | Quit the application |
 
 ---
 
 ## 9. Future Work & Potential Extensions
-* **Higher-Resolution Transfer Learning:** Train `train_on_colab_v2.ipynb` (`MobileNetV2` at `96×96` RGB) to push FER-2013 accuracy toward **68%–71%** (`app.py` already auto-detects `96×96×3` TFLite inputs with zero code changes).
+* **Higher-Resolution Transfer Learning:** Fine-tune `MobileNetV2` or `EfficientNetB0` at `96×96` RGB to push FER-2013 accuracy toward **68%–71%** (`app.py` already auto-detects `96×96×3` TFLite inputs with zero code changes).
 * **Emotion Timeline Analytics:** Record a session's emotional arc over time and export a "Memory Core Summary" chart at the end of a session.
 * **Custom User Calibration:** Allow users to capture 3-second personalized calibration clips for their own neutral/sad/angry baselines.
