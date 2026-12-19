@@ -137,20 +137,32 @@ def load_meme_file(path: Path, width: int, height: int) -> MemeAsset:
 
 
 class CatMemeLibrary:
-    """Loads and serves cat meme visuals and sounds for every emotion."""
+    """Loads and serves multi-theme GIFs and sounds (Inside Out <-> Cat Memes via 'T' key)."""
 
     def __init__(self, panel_width: int = 314, panel_height: int = 440) -> None:
         self.panel_width = panel_width
         self.panel_height = panel_height
-        self.memes: dict[str, MemeAsset] = {}
-        self.sounds: dict[str, object] = {}
+        self.packs: list[dict] = []
+        self.active_pack_idx = 0
         self.sound_enabled = False
         self.muted = False
         self._last_sound_time = 0.0
         self._last_sound_emotion: str | None = None
 
         self._init_audio()
-        self._load_all_assets()
+        self._load_all_packs()
+
+    @property
+    def active_theme_label(self) -> str:
+        return self.packs[self.active_pack_idx]["label"] if self.packs else "INSIDE OUT"
+
+    @property
+    def memes(self) -> dict[str, MemeAsset]:
+        return self.packs[self.active_pack_idx]["memes"]
+
+    @property
+    def sounds(self) -> dict[str, object]:
+        return self.packs[self.active_pack_idx]["sounds"]
 
     def _init_audio(self) -> None:
         if pygame is None:
@@ -171,28 +183,63 @@ class CatMemeLibrary:
             return find_asset_file(directory, fallback, extensions)
         return None
 
-    def _load_all_assets(self) -> None:
-        print("Loading cat meme assets:")
+    def _load_single_pack(self, pack_cfg: dict) -> dict:
+        memes: dict[str, MemeAsset] = {}
+        sounds: dict[str, object] = {}
+        memes_dir: Path = pack_cfg["memes_dir"]
+        sounds_dir: Path = pack_cfg["sounds_dir"]
+
+        print(f"Loading theme pack [{pack_cfg['label']}]:")
         for emotion in config.EMOTIONS:
-            meme_path = self._resolve_file(config.MEMES_DIR, emotion, config.IMAGE_EXTENSIONS)
+            meme_path = self._resolve_file(memes_dir, emotion, config.IMAGE_EXTENSIONS)
             if meme_path is not None:
-                self.memes[emotion] = load_meme_file(meme_path, self.panel_width, self.panel_height)
+                memes[emotion] = load_meme_file(meme_path, self.panel_width, self.panel_height)
                 meme_status = meme_path.name
             else:
-                self.memes[emotion] = make_placeholder_meme(emotion, self.panel_width, self.panel_height)
+                memes[emotion] = make_placeholder_meme(emotion, self.panel_width, self.panel_height)
                 meme_status = "PLACEHOLDER (missing)"
 
             sound_status = "none"
             if self.sound_enabled:
-                sound_path = self._resolve_file(config.SOUNDS_DIR, emotion, config.SOUND_EXTENSIONS)
+                sound_path = self._resolve_file(sounds_dir, emotion, config.SOUND_EXTENSIONS)
                 if sound_path is not None:
                     try:
-                        self.sounds[emotion] = pygame.mixer.Sound(str(sound_path))
+                        sounds[emotion] = pygame.mixer.Sound(str(sound_path))
                         sound_status = sound_path.name
                     except Exception as exc:
                         sound_status = f"error ({exc})"
 
-            print(f"  {emotion:10s} -> meme: {meme_status:24s} | sound: {sound_status}")
+            print(f"  {emotion:10s} -> gif: {meme_status:20s} | sound: {sound_status}")
+
+        return {"id": pack_cfg["id"], "label": pack_cfg["label"], "memes": memes, "sounds": sounds}
+
+    def _load_all_packs(self) -> None:
+        for pack_cfg in config.THEME_PACKS:
+            if pack_cfg["memes_dir"].exists() or pack_cfg["sounds_dir"].exists():
+                self.packs.append(self._load_single_pack(pack_cfg))
+        if not self.packs:
+            # Fallback if custom directories are missing
+            self.packs.append(
+                self._load_single_pack(
+                    {
+                        "id": "default",
+                        "label": "INSIDE OUT",
+                        "memes_dir": config.MEMES_DIR,
+                        "sounds_dir": config.SOUNDS_DIR,
+                    }
+                )
+            )
+
+    def toggle_theme(self) -> str:
+        """Switch live between Inside Out Characters and Cat Memes."""
+        if len(self.packs) <= 1:
+            return self.active_theme_label
+        self.active_pack_idx = (self.active_pack_idx + 1) % len(self.packs)
+        if self.sound_enabled:
+            pygame.mixer.stop()
+        self._last_sound_emotion = None
+        print(f"[INFO] Switched theme to: {self.active_theme_label}")
+        return self.active_theme_label
 
     def get_meme_frame(self, emotion: str) -> np.ndarray:
         asset = self.memes.get(emotion) or self.memes["neutral"]
@@ -705,6 +752,7 @@ def run_image_mode(image_path: Path, model_path: Path) -> None:
             accent_rgb=accent,
             muted=library.muted,
             mesh_enabled=True,
+            theme_label=library.active_theme_label,
         )
         _show_responsive(window_name, dashboard)
         key = cv2.waitKey(30) & 0xFF
@@ -712,6 +760,9 @@ def run_image_mode(image_path: Path, model_path: Path) -> None:
             break
         elif key == ord("m"):
             library.toggle_mute()
+        elif key == ord("t"):
+            library.toggle_theme()
+            library.play_sound(emotion, force=True)
         elif key == ord("f"):
             is_fullscreen = not is_fullscreen
             cv2.setWindowProperty(
@@ -819,6 +870,7 @@ def run_live_mode(model_path: Path, camera_index: int, demo_mode: bool) -> None:
                 muted=library.muted,
                 mesh_enabled=mesh_enabled,
                 demo_mode=demo_mode,
+                theme_label=library.active_theme_label,
             )
             _show_responsive(window_name, dashboard)
 
@@ -829,6 +881,9 @@ def run_live_mode(model_path: Path, camera_index: int, demo_mode: bool) -> None:
                 library.toggle_mute()
             elif key == ord("l"):
                 mesh_enabled = not mesh_enabled
+            elif key == ord("t"):
+                library.toggle_theme()
+                library.play_sound(current_emotion, force=True)
             elif key == ord("f"):
                 is_fullscreen = not is_fullscreen
                 cv2.setWindowProperty(

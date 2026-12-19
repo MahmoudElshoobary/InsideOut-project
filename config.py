@@ -10,8 +10,24 @@ DATA_DIR = BASE_DIR / "data" / "fer2013"
 MODELS_DIR = BASE_DIR / "models"
 RESULTS_DIR = BASE_DIR / "results"
 ASSETS_DIR = BASE_DIR / "assets"
-MEMES_DIR = ASSETS_DIR / "memes"
-SOUNDS_DIR = ASSETS_DIR / "sounds"
+MEMES_DIR = ASSETS_DIR / "inside_out" / "memes"
+SOUNDS_DIR = ASSETS_DIR / "inside_out" / "sounds"
+
+# Theme packs (press 'T' live in the app to switch between Inside Out & Cat Memes!)
+THEME_PACKS = [
+    {
+        "id": "inside_out",
+        "label": "INSIDE OUT",
+        "memes_dir": ASSETS_DIR / "inside_out" / "memes",
+        "sounds_dir": ASSETS_DIR / "inside_out" / "sounds",
+    },
+    {
+        "id": "cats",
+        "label": "CAT MEMES",
+        "memes_dir": ASSETS_DIR / "cats" / "memes",
+        "sounds_dir": ASSETS_DIR / "cats" / "sounds",
+    },
+]
 
 # Model paths
 MODEL_PATH = MODELS_DIR / "emotion_cnn.keras"

@@ -627,6 +627,7 @@ class ModernUI:
         muted: bool,
         mesh_enabled: bool,
         demo_mode: bool = False,
+        theme_label: str = "INSIDE OUT",
     ) -> np.ndarray:
         canvas = Image.new("RGBA", (self.WIDTH, self.HEIGHT), (*BG_DARK, 255))
         draw = ImageDraw.Draw(canvas)
@@ -642,7 +643,7 @@ class ModernUI:
         draw.text((orb_x + 8, 16), "INSIDE OUT", font=self.font_title, fill=(*TEXT_PRIMARY, 255))
         draw.text((orb_x + 122, 20), "EMOTION HEADQUARTERS", font=self.font_sub, fill=(*accent_rgb, 240))
 
-        mode_text = "DEMO (1-7)" if demo_mode else "LIVE CNN"
+        mode_text = "DEMO (1-7)" if demo_mode else f"{theme_label} (T)"
         sound_text = "MUTED (M)" if muted else "SOUND ON (M)"
         mesh_text = "BOX ON (L)" if mesh_enabled else "BOX OFF (L)"
         pills = [
